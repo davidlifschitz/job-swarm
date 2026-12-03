@@ -1,6 +1,8 @@
-# ml-job-swarm
+# Job Swarm
 
-Local-first job catalog and resume matching for curated technical roles.
+Local-first job catalog and resume matching for curated technical roles. A Python backend (FastAPI) and a macOS SwiftUI app share the same `/api/v1` surface. The GitHub repository is `job-swarm`; the Python package, CLI, and Homebrew cask are still named `ml-job-swarm`.
+
+## Overview
 
 This rebuild starts from the V1 foundation:
 
@@ -11,6 +13,32 @@ This rebuild starts from the V1 foundation:
 - grouped company-first job results
 - admin visibility for source friction
 - **macOS native app** (SwiftUI) with the same Python backend
+
+## Architecture
+
+```text
+macOS SwiftUI app (macos/MLJobSwarm) ─┐
+Web UI (local, uvicorn)              ─┼─►  Python backend (ml_job_swarm)  ─►  SQLite (default) or Postgres (hosted)
+CLI (`ml-job-swarm`)                 ─┘            │
+                                                   ├─ public ATS adapters
+                                                   └─ optional OpenRouter LLM (disabled without OPENROUTER_API_KEY)
+```
+
+Keys entered in the macOS app are stored in Keychain. See [Privacy and what stays local](#privacy-and-what-stays-local).
+
+## Setup and usage
+
+- **macOS app:** see [Install ML Job Swarm (macOS)](#install-ml-job-swarm-macos).
+- **Web (local):** `uv sync`, then follow [Run Locally (web)](#run-locally-web).
+- **Hosted (Tier 2):** see [Deployment Status](#deployment-status).
+
+## Tests and CI
+
+```bash
+uv run pytest
+```
+
+GitHub Actions workflows in `.github/workflows/`: `ci.yml` (CI), `cloud-parity.yml` (Cloud Parity), `nightly-browser-e2e.yml` (browser e2e, also on pull requests), `nightly-seed-audit.yml` (nightly seed audit), and `release-macos.yml` (macOS release). See [Development](#development) for the test commands.
 
 ## Install ML Job Swarm (macOS)
 
