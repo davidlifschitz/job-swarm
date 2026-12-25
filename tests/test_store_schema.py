@@ -210,3 +210,25 @@ def test_foundation_domain_values_match_spec():
         "timeout",
     }
     assert set(get_args(models.JobDecision)) == {"saved", "hidden"}
+
+
+def test_unreviewed_job_lookup_uses_fit_reviews_index():
+    conn = connect(":memory:")
+    init_db(conn)
+    plan = " ".join(
+        row[3]
+        for row in conn.execute(
+            """
+            EXPLAIN QUERY PLAN
+            SELECT jobs.id FROM jobs
+            WHERE NOT EXISTS (
+              SELECT 1 FROM fit_reviews
+              WHERE fit_reviews.job_id = jobs.id
+                AND fit_reviews.target_profile_id = ?
+                AND fit_reviews.profile_version = ?
+            )
+            """,
+            (1, 1),
+        )
+    )
+    assert "idx_fit_reviews_profile_version_job" in plan
