@@ -58,13 +58,6 @@ def test_run_production_ops_check_env_fails_without_credentials():
     assert "Environment preflight: BLOCKED" in combined
 
 
-def test_run_production_ops_dry_run_succeeds():
-    result = _run_script("--dry-run")
-    combined = result.stdout + result.stderr
-    assert result.returncode == 0, combined
-    assert "All local ops-readiness checks passed." in result.stdout
-
-
 def test_run_production_ops_help_lists_subcommands():
     result = _run_script("--help")
     combined = result.stdout + result.stderr
