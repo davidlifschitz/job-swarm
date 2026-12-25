@@ -271,6 +271,9 @@ CREATE TABLE IF NOT EXISTS fit_reviews (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE INDEX IF NOT EXISTS idx_fit_reviews_profile_version_job
+ON fit_reviews(target_profile_id, profile_version, job_id);
+
 CREATE TABLE IF NOT EXISTS job_decisions (
   id INTEGER PRIMARY KEY,
   job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
